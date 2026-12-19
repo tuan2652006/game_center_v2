@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Rectangle?>
+
+<BorderPane fx:controller="com.gamecenter.menu.MenuController" prefHeight="529.0" prefWidth="683.0"
+            style="-fx-background-color: #1a1426;"
+            xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+   <top>
+      <VBox alignment="CENTER" spacing="4.0">
+         <padding><Insets top="12.0" /></padding>
+         <Label text="GAME CENTER" style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;" />
+         <Label text="Chọn game để chơi" style="-fx-text-fill: #a9a3b8; -fx-font-size: 13px;" />
+      </VBox>
+   </top>
+   <center>
+      <!-- Vị trí ban đầu; khi chọn game MenuController.select() di chuyển các thẻ -->
+      <StackPane>
+         <StackPane fx:id="card0" translateX="-266.0" scaleX="0.75" scaleY="0.75" maxHeight="-Infinity" maxWidth="-Infinity">
+            <ImageView fitHeight="320.0" fitWidth="220.0" preserveRatio="true">
+               <image><Image url="@images/co_caro.png" /></image>
+               <clip><Rectangle width="152.0" height="320.0" arcWidth="36.0" arcHeight="36.0" /></clip>
+            </ImageView>
+         </StackPane>
+         <StackPane fx:id="card1" translateX="-144.0" scaleX="0.85" scaleY="0.85" maxHeight="-Infinity" maxWidth="-Infinity">
+            <ImageView fitHeight="320.0" fitWidth="220.0" preserveRatio="true">
+               <image><Image url="@images/flappy_bird.png" /></image>
+               <clip><Rectangle width="152.0" height="320.0" arcWidth="36.0" arcHeight="36.0" /></clip>
+            </ImageView>
+         </StackPane>
+         <StackPane fx:id="card2" maxHeight="-Infinity" maxWidth="-Infinity">
+            <ImageView fitHeight="320.0" fitWidth="220.0" preserveRatio="true">
+               <image><Image url="@images/co_vua.png" /></image>
+               <clip><Rectangle width="152.0" height="320.0" arcWidth="36.0" arcHeight="36.0" /></clip>
+            </ImageView>
+         </StackPane>
+         <StackPane fx:id="card3" translateX="144.0" scaleX="0.85" scaleY="0.85" maxHeight="-Infinity" maxWidth="-Infinity">
+            <ImageView fitHeight="320.0" fitWidth="220.0" preserveRatio="true">
+               <image><Image url="@images/ran_san_moi.png" /></image>
+               <clip><Rectangle width="152.0" height="320.0" arcWidth="36.0" arcHeight="36.0" /></clip>
+            </ImageView>
+         </StackPane>
+         <StackPane fx:id="card4" translateX="267.0" scaleX="0.75" scaleY="0.75" maxHeight="-Infinity" maxWidth="-Infinity">
+            <ImageView fitHeight="320.0" fitWidth="220.0" preserveRatio="true">
+               <image><Image url="@images/co_tuong.png" /></image>
+               <clip><Rectangle width="152.0" height="320.0" arcWidth="36.0" arcHeight="36.0" /></clip>
+            </ImageView>
+         </StackPane>
+      </StackPane>
+   </center>
+   <bottom>
+      <VBox alignment="CENTER" spacing="6.0">
+         <padding><Insets bottom="10.0" /></padding>
+         <Label fx:id="gameName" style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;" />
+         <Label text="Chọn trò chơi để bắt đầu cuộc chiến" style="-fx-text-fill: #c4bfd0; -fx-font-size: 13px;" />
+         <HBox alignment="CENTER" spacing="10.0">
+            <Circle fx:id="dot0" radius="4.0" />
+            <Circle fx:id="dot1" radius="4.0" />
+            <Circle fx:id="dot2" radius="4.0" />
+            <Circle fx:id="dot3" radius="4.0" />
+            <Circle fx:id="dot4" radius="4.0" />
+         </HBox>
+         <HBox alignment="CENTER" spacing="10.0">
+            <Button onAction="#previousGame" text="‹" minWidth="26.0" minHeight="26.0" prefWidth="26.0" prefHeight="26.0"
+                    style="-fx-background-color: #2e2940; -fx-background-radius: 13; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 0; -fx-cursor: hand;" />
+            <Button onAction="#nextGame" text="›" minWidth="26.0" minHeight="26.0" prefWidth="26.0" prefHeight="26.0"
+                    style="-fx-background-color: #2e2940; -fx-background-radius: 13; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 0; -fx-cursor: hand;" />
+         </HBox>
+      </VBox>
+   </bottom>
+</BorderPane>

@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Line?>
+<?import javafx.scene.shape.Polyline?>
+<?import javafx.scene.shape.Rectangle?>
+
+<!-- Màn hình cờ tướng. BorderPane: trên (top) là thanh điều khiển, giữa (center) là bàn cờ, phải (right) là quân đã bị ăn.
+     fx:controller trỏ tới CoTuongController; mỗi fx:id ở đây là một biến @FXML cùng tên trong controller. -->
+<BorderPane fx:controller="com.gamecenter.cotuong.CoTuongController" style="-fx-background: #1a1426; -fx-base: #2e2940; -fx-accent: #6c5ce7; -fx-focus-color: #6c5ce7; -fx-font-size: 13px;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+   <!-- ===== Phần trên: các lựa chọn, nút bấm, trạng thái ===== -->
+   <top>
+      <VBox spacing="8.0">
+         <padding><Insets top="12.0" right="16.0" bottom="2.0" left="16.0" /></padding>
+         <!-- Hàng 1: chế độ chơi, bạn cầm quân nào, độ khó | nút Đi lại, Ván mới (onAction gọi hàm trong controller) -->
+         <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <ChoiceBox fx:id="mode" />
+            <ChoiceBox fx:id="side" />
+            <ChoiceBox fx:id="level"><tooltip><Tooltip text="Độ khó của máy" /></tooltip></ChoiceBox>
+            <Region HBox.hgrow="ALWAYS" /> <!-- khoảng trống co giãn, đẩy 2 nút sang phải -->
+            <Button fx:id="undoButton" onAction="#onUndo" text="↶ Đi lại"><tooltip><Tooltip text="Ctrl+Z" /></tooltip></Button>
+            <Button onAction="#onNewGame" text="Ván mới" style="-fx-base: #6c5ce7;"><tooltip><Tooltip text="F2" /></tooltip></Button>
+         </HBox>
+         <!-- Hàng 2: vòng xoay khi máy nghĩ, dòng trạng thái (lượt ai / chiếu / quân đang chọn / ai thắng) -->
+         <HBox alignment="CENTER_LEFT" spacing="8.0" minHeight="24.0">
+            <ProgressIndicator fx:id="thinkingIndicator" prefWidth="18.0" prefHeight="18.0" visible="false" />
+            <Label fx:id="status" style="-fx-font-size: 15px; -fx-font-weight: bold;" />
+         </HBox>
+      </VBox>
+   </top>
+   <!-- ===== Phần giữa: bàn cờ ===== -->
+   <center>
+      <StackPane>
+         <padding><Insets top="8.0" right="8.0" bottom="12.0" left="16.0" /></padding>
+         <!-- Mặt bàn gỗ bo góc -->
+         <StackPane maxWidth="-Infinity" maxHeight="-Infinity" style="-fx-background-color: #8a5a2b, linear-gradient(to bottom right, #f3d9a6, #e0b676); -fx-background-insets: 0, 3; -fx-background-radius: 8, 6; -fx-padding: 9;">
+            <!-- Lớp dưới: hình vẽ bàn cờ. Mỗi ô 46px, quân đứng ở GIAO ĐIỂM nên đường kẻ đi qua tâm ô:
+                 giao điểm (hàng r, cột c) nằm ở x = 23 + 46*c, y = 23 + 46*r. mouseTransparent để click xuyên xuống lưới ô. -->
+            <Pane mouseTransparent="true" minWidth="414.0" minHeight="460.0" prefWidth="414.0" prefHeight="460.0" maxWidth="414.0" maxHeight="460.0">
+               <!-- Khung viền ngoài, đậm hơn đường kẻ trong -->
+               <Rectangle x="18" y="18" width="378" height="424" fill="TRANSPARENT" stroke="#4a2c12" strokeWidth="2.5" />
+               <!-- 10 đường ngang (hàng 0..9) -->
+               <Line startX="23" startY="23" endX="391" endY="23" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="23" startY="69" endX="391" endY="69" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="23" startY="115" endX="391" endY="115" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="23" startY="161" endX="391" endY="161" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="23" startY="207" endX="391" endY="207" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="23" startY="253" endX="391" endY="253" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="23" startY="299" endX="391" endY="299" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="23" startY="345" endX="391" endY="345" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="23" startY="391" endX="391" endY="391" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="23" startY="437" endX="391" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <!-- 2 đường dọc ở mép: chạy suốt bàn -->
+               <Line startX="23" startY="23" endX="23" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="391" startY="23" endX="391" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <!-- 7 đường dọc ở giữa: bị sông cắt thành nửa trên (hàng 0..4) và nửa dưới (hàng 5..9) -->
+               <Line startX="69" startY="23" endX="69" endY="207" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="115" startY="23" endX="115" endY="207" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="161" startY="23" endX="161" endY="207" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="207" startY="23" endX="207" endY="207" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="253" startY="23" endX="253" endY="207" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="299" startY="23" endX="299" endY="207" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="345" startY="23" endX="345" endY="207" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="69" startY="253" endX="69" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="115" startY="253" endX="115" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="161" startY="253" endX="161" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="207" startY="253" endX="207" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="253" startY="253" endX="253" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="299" startY="253" endX="299" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="345" startY="253" endX="345" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <!-- Đường chéo cung tướng: cung Đen (trên) và cung Đỏ (dưới) -->
+               <Line startX="161" startY="23" endX="253" endY="115" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="253" startY="23" endX="161" endY="115" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="161" startY="345" endX="253" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <Line startX="253" startY="345" endX="161" endY="437" stroke="#4a2c12" strokeWidth="1.3" />
+               <!-- Dấu hoa thị ở vị trí đặt Pháo và Tốt khi khai cuộc (ở mép bàn chỉ vẽ nửa phía trong) -->
+               <Polyline points="66, 105, 66, 112, 59, 112" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="66, 125, 66, 118, 59, 118" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="72, 105, 72, 112, 79, 112" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="72, 125, 72, 118, 79, 118" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="342, 105, 342, 112, 335, 112" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="342, 125, 342, 118, 335, 118" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="348, 105, 348, 112, 355, 112" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="348, 125, 348, 118, 355, 118" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="66, 335, 66, 342, 59, 342" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="66, 355, 66, 348, 59, 348" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="72, 335, 72, 342, 79, 342" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="72, 355, 72, 348, 79, 348" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="342, 335, 342, 342, 335, 342" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="342, 355, 342, 348, 335, 348" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="348, 335, 348, 342, 355, 342" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="348, 355, 348, 348, 355, 348" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="26, 151, 26, 158, 33, 158" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="26, 171, 26, 164, 33, 164" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="112, 151, 112, 158, 105, 158" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="112, 171, 112, 164, 105, 164" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="118, 151, 118, 158, 125, 158" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="118, 171, 118, 164, 125, 164" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="204, 151, 204, 158, 197, 158" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="204, 171, 204, 164, 197, 164" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="210, 151, 210, 158, 217, 158" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="210, 171, 210, 164, 217, 164" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="296, 151, 296, 158, 289, 158" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="296, 171, 296, 164, 289, 164" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="302, 151, 302, 158, 309, 158" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="302, 171, 302, 164, 309, 164" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="388, 151, 388, 158, 381, 158" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="388, 171, 388, 164, 381, 164" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="26, 289, 26, 296, 33, 296" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="26, 309, 26, 302, 33, 302" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="112, 289, 112, 296, 105, 296" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="112, 309, 112, 302, 105, 302" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="118, 289, 118, 296, 125, 296" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="118, 309, 118, 302, 125, 302" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="204, 289, 204, 296, 197, 296" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="204, 309, 204, 302, 197, 302" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="210, 289, 210, 296, 217, 296" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="210, 309, 210, 302, 217, 302" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="296, 289, 296, 296, 289, 296" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="296, 309, 296, 302, 289, 302" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="302, 289, 302, 296, 309, 296" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="302, 309, 302, 302, 309, 302" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="388, 289, 388, 296, 381, 296" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <Polyline points="388, 309, 388, 302, 381, 302" stroke="#4a2c12" strokeWidth="1.3" fill="TRANSPARENT" />
+               <!-- Sông ở giữa hàng 4 và hàng 5: 楚河 (Sở Hà) bên trái, 漢界 (Hán Giới) bên phải -->
+               <Label text="楚　河" alignment="CENTER" layoutX="33" layoutY="212" prefWidth="161" prefHeight="36" style="-fx-font-family: 'Microsoft JhengHei'; -fx-font-weight: bold; -fx-font-size: 26px; -fx-text-fill: #6b3e1a;" />
+               <Label text="漢　界" alignment="CENTER" layoutX="220" layoutY="212" prefWidth="161" prefHeight="36" style="-fx-font-family: 'Microsoft JhengHei'; -fx-font-weight: bold; -fx-font-size: 26px; -fx-text-fill: #6b3e1a;" />
+            </Pane>
+            <!-- Lớp trên: lưới 10 hàng x 9 cột, mỗi ô 46px, tâm ô trùng giao điểm. Các ô (StackPane chứa quân) được CoTuongController thêm vào lúc chạy. -->
+            <GridPane fx:id="grid">
+               <columnConstraints>
+                  <ColumnConstraints minWidth="46.0" prefWidth="46.0" maxWidth="46.0" />
+                  <ColumnConstraints minWidth="46.0" prefWidth="46.0" maxWidth="46.0" />
+                  <ColumnConstraints minWidth="46.0" prefWidth="46.0" maxWidth="46.0" />
+                  <ColumnConstraints minWidth="46.0" prefWidth="46.0" maxWidth="46.0" />
+                  <ColumnConstraints minWidth="46.0" prefWidth="46.0" maxWidth="46.0" />
+                  <ColumnConstraints minWidth="46.0" prefWidth="46.0" maxWidth="46.0" />
+                  <ColumnConstraints minWidth="46.0" prefWidth="46.0" maxWidth="46.0" />
+                  <ColumnConstraints minWidth="46.0" prefWidth="46.0" maxWidth="46.0" />
+                  <ColumnConstraints minWidth="46.0" prefWidth="46.0" maxWidth="46.0" />
+               </columnConstraints>
+               <rowConstraints>
+                  <RowConstraints minHeight="46.0" prefHeight="46.0" maxHeight="46.0" />
+                  <RowConstraints minHeight="46.0" prefHeight="46.0" maxHeight="46.0" />
+                  <RowConstraints minHeight="46.0" prefHeight="46.0" maxHeight="46.0" />
+                  <RowConstraints minHeight="46.0" prefHeight="46.0" maxHeight="46.0" />
+                  <RowConstraints minHeight="46.0" prefHeight="46.0" maxHeight="46.0" />
+                  <RowConstraints minHeight="46.0" prefHeight="46.0" maxHeight="46.0" />
+                  <RowConstraints minHeight="46.0" prefHeight="46.0" maxHeight="46.0" />
+                  <RowConstraints minHeight="46.0" prefHeight="46.0" maxHeight="46.0" />
+                  <RowConstraints minHeight="46.0" prefHeight="46.0" maxHeight="46.0" />
+                  <RowConstraints minHeight="46.0" prefHeight="46.0" maxHeight="46.0" />
+               </rowConstraints>
+            </GridPane>
+         </StackPane>
+      </StackPane>
+   </center>
+   <!-- ===== Bên phải: quân mỗi bên đã bị ăn (Đen ở trên, Đỏ ở dưới, cùng phía với quân trên bàn) ===== -->
+   <right>
+      <VBox prefWidth="112.0" spacing="6.0">
+         <padding><Insets top="10.0" right="14.0" bottom="14.0" left="0.0" /></padding>
+         <Label text="Đen bị ăn" style="-fx-text-fill: #c4bfd0; -fx-font-size: 13px; -fx-font-weight: bold;" />
+         <!-- FlowPane: các quân nhỏ tự xuống dòng khi hết chỗ -->
+         <FlowPane fx:id="blackLost" hgap="3.0" vgap="3.0" prefWrapLength="98.0" />
+         <Region VBox.vgrow="ALWAYS" />
+         <Label text="Đỏ bị ăn" style="-fx-text-fill: #c4bfd0; -fx-font-size: 13px; -fx-font-weight: bold;" />
+         <FlowPane fx:id="redLost" hgap="3.0" vgap="3.0" prefWrapLength="98.0" />
+      </VBox>
+   </right>
+</BorderPane>

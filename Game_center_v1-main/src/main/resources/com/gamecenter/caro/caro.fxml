@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.shape.Line?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Màn hình cờ caro. BorderPane: phần trên (top) là thanh điều khiển, phần giữa (center) là bàn cờ.
+     fx:controller trỏ tới CaroController; mỗi fx:id ở đây là một biến @FXML cùng tên trong controller. -->
+<BorderPane fx:controller="com.gamecenter.caro.CaroController" style="-fx-background: #1a1426; -fx-base: #2e2940; -fx-accent: #6c5ce7; -fx-focus-color: #6c5ce7; -fx-font-size: 13px;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+   <!-- ===== Phần trên: các lựa chọn, nút bấm, trạng thái và tỉ số ===== -->
+   <top>
+      <VBox spacing="8.0">
+         <padding><Insets top="12.0" right="20.0" bottom="2.0" left="20.0" /></padding>
+         <!-- Hàng 1: chế độ chơi, ai đi trước, độ khó | nút Đi lại, Ván mới (onAction gọi hàm trong controller) -->
+         <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <ChoiceBox fx:id="mode" />
+            <ChoiceBox fx:id="first" />
+            <ChoiceBox fx:id="level"><tooltip><Tooltip text="Độ khó của máy" /></tooltip></ChoiceBox>
+            <Region HBox.hgrow="ALWAYS" /> <!-- khoảng trống co giãn, đẩy 2 nút sang phải -->
+            <Button fx:id="undoButton" onAction="#onUndo" text="↶ Đi lại"><tooltip><Tooltip text="Ctrl+Z" /></tooltip></Button>
+            <Button onAction="#onNewGame" text="Ván mới" style="-fx-base: #6c5ce7;"><tooltip><Tooltip text="F2" /></tooltip></Button>
+         </HBox>
+         <!-- Hàng 2: vòng xoay khi máy nghĩ, dòng trạng thái (lượt ai / ai thắng) | tỉ số -->
+         <HBox alignment="CENTER_LEFT" spacing="8.0" minHeight="24.0">
+            <ProgressIndicator fx:id="thinkingIndicator" prefWidth="18.0" prefHeight="18.0" visible="false" />
+            <Label fx:id="status" style="-fx-font-size: 15px; -fx-font-weight: bold;" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="score" style="-fx-text-fill: #c4bfd0; -fx-font-size: 14px; -fx-font-weight: bold;" />
+         </HBox>
+      </VBox>
+   </top>
+   <!-- ===== Phần giữa: bàn cờ ===== -->
+   <center>
+      <StackPane>
+         <padding><Insets top="10.0" right="10.0" bottom="10.0" left="10.0" /></padding>
+         <!-- Nền gỗ bo góc; bên trong là lưới ô và nét gạch hàng thắng nằm đè lên -->
+         <StackPane maxWidth="-Infinity" maxHeight="-Infinity" style="-fx-background-color: linear-gradient(to bottom right, #f7e2b2, #e2b873); -fx-background-radius: 9; -fx-padding: 10;">
+            <Group>
+               <!-- Đường kẻ ô: 2 lớp nền lặp lại mỗi 40px (1px dọc, 1px ngang); padding phải/dưới 1px để có đường kẻ cuối -->
+               <GridPane fx:id="grid" style="-fx-background-color: linear-gradient(from 0px 0px to 40px 0px, repeat, rgba(138,106,62,0.55) 0%, rgba(138,106,62,0.55) 2.5%, transparent 2.5%), linear-gradient(from 0px 0px to 0px 40px, repeat, rgba(138,106,62,0.55) 0%, rgba(138,106,62,0.55) 2.5%, transparent 2.5%); -fx-padding: 0 1 1 0;">
+                  <!-- 15 cột x 15 hàng, mỗi ô 40px; các ô (Cell) được CaroController thêm vào lúc chạy -->
+                  <columnConstraints>
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                     <ColumnConstraints minWidth="40.0" prefWidth="40.0" maxWidth="40.0" />
+                  </columnConstraints>
+                  <rowConstraints>
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                     <RowConstraints minHeight="40.0" prefHeight="40.0" maxHeight="40.0" />
+                  </rowConstraints>
+               </GridPane>
+               <Line fx:id="winStroke" mouseTransparent="true" visible="false" stroke="#ffffffd9" strokeWidth="6.0" strokeLineCap="ROUND" />
+            </Group>
+         </StackPane>
+      </StackPane>
+   </center>
+</BorderPane>
